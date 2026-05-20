@@ -1,0 +1,51 @@
+@LibraryAPI_HostAddress = https://localhost:7010
+
+GET {{LibraryAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+
+GET {{LibraryAPI_HostAddress}}/api/books
+
+###
+
+POST {{LibraryAPI_HostAddress}}/api/books
+Content-Type: application/json
+
+{
+  "title": "Clean Code concepts",
+  "author": "Martin Junior",
+  "isbn": "9780132350886",
+  "publicationYear": 2009,
+  "availableCopies": 0
+}
+
+###
+
+@title=Clean
+GET {{LibraryAPI_HostAddress}}/api/books/search?title={{title}}
+
+###
+
+@id=4
+GET {{LibraryAPI_HostAddress}}/api/books/{{id}}
+
+###
+
+POST {{LibraryAPI_HostAddress}}/api/members
+Content-Type: application/json
+
+{
+  "name": "Rahul Sharma",
+  "phone": "9876543210",
+  "email": ""
+}
+
+###
+
+GET {{LibraryAPI_HostAddress}}/api/members
+
+###
+GET {{LibraryAPI_HostAddress}}/api/members/{{id}}
+
+###
