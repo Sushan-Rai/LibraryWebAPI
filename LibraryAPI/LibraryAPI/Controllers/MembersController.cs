@@ -1,5 +1,6 @@
-﻿using LibraryManagement.Models;
+using LibraryManagement.Models;
 using LibraryManagement.Service;
+using LibraryManagement.Exceptions;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LibraryManagement.API.Controllers
@@ -28,55 +29,40 @@ namespace LibraryManagement.API.Controllers
         [HttpGet("{id}")]
         public IActionResult GetMemberById(int id)
         {
-            var member = _memberService.GetMemberItemById(id);
-
-            if (member == null)
+            try
+            {
+                var member = _memberService.GetMemberItemById(id);
+                return Ok(member);
+            }
+            catch (MemberNotFoundException ex)
             {
                 return NotFound(new
                 {
-                    message = $"Member with Id {id} not found"
+                    message = ex.Message
                 });
             }
-
-            return Ok(member);
         }
 
         // POST: api/members
         [HttpPost]
         public IActionResult AddMember(Member member)
         {
-            if (string.IsNullOrWhiteSpace(member.Name))
+            try
+            {
+                _memberService.CreateMemberItem(member);
+
+                return Ok(new
+                {
+                    message = "Member added successfully"
+                });
+            }
+            catch (ValidationException ex)
             {
                 return BadRequest(new
                 {
-                    message = "Member full name should not be empty"
+                    message = ex.Message
                 });
             }
-
-            if (string.IsNullOrWhiteSpace(member.Email))
-            {
-                return BadRequest(new
-                {
-                    message = "Email should not be empty"
-                });
-            }
-
-            if (string.IsNullOrWhiteSpace(member.Phone))
-            {
-                return BadRequest(new
-                {
-                    message = "Phone number should not be empty"
-                });
-            }
-
-            member.MembershipDate = DateTime.UtcNow;
-
-            _memberService.CreateMemberItem(member);
-
-            return Ok(new
-            {
-                message = "Member added successfully"
-            });
         }
     }
 }

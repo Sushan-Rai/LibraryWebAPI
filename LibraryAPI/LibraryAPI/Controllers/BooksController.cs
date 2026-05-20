@@ -1,5 +1,6 @@
-﻿using LibraryManagement.Models;
+using LibraryManagement.Models;
 using LibraryManagement.Service;
+using LibraryManagement.Exceptions;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LibraryManagement.API.Controllers
@@ -27,56 +28,43 @@ namespace LibraryManagement.API.Controllers
         [HttpGet("{id}")]
         public IActionResult GetBookById(int id)
         {
-            var book = _bookService.GetBookItemById(id);
-
-            if (book == null)
+            try
+            {
+                var book = _bookService.GetBookItemById(id);
+                return Ok(book);
+            }
+            catch (BookNotFoundException ex)
             {
                 return NotFound(new
                 {
-                    message = $"Book with Id {id} not found"
+                    message = ex.Message
                 });
             }
-
-            return Ok(book);
         }
 
         // POST: api/books
         [HttpPost]
         public IActionResult AddBook(Book book)
         {
-            if (string.IsNullOrWhiteSpace(book.Title))
+            try
+            {
+                _bookService.CreateBookItem(book);
+
+                return Ok(new
+                {
+                    message = "Book added successfully"
+                });
+            }
+            catch (ValidationException ex)
             {
                 return BadRequest(new
                 {
-                    message = "Book title should not be empty"
+                    message = ex.Message
                 });
             }
-
-            if (string.IsNullOrWhiteSpace(book.Author))
-            {
-                return BadRequest(new
-                {
-                    message = "Author name should not be empty"
-                });
-            }
-
-            if (book.AvailableCopies < 0)
-            {
-                return BadRequest(new
-                {
-                    message = "Available copies should be greater than or equal to 0"
-                });
-            }
-
-            _bookService.CreateBookItem(book);
-
-            return Ok(new
-            {
-                message = "Book added successfully"
-            });
         }
 
-        // GET: api/books/search?title=clean
+        // GET: api/books/search?title=word
         [HttpGet("search")]
         public IActionResult SearchBooks(string title)
         {

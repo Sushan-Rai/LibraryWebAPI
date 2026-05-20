@@ -14,8 +14,8 @@ Content-Type: application/json
 
 {
   "title": "Clean Code concepts",
-  "author": "Martin Junior",
-  "isbn": "9780132350886",
+  "author": "",
+  "isbn": "9780132350888",
   "publicationYear": 2009,
   "availableCopies": 0
 }
